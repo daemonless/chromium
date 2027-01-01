@@ -1,0 +1,35 @@
+ARG BASE_VERSION=15
+FROM ghcr.io/daemonless/gui-base:${BASE_VERSION}
+
+ARG FREEBSD_ARCH=amd64
+ARG PKG_NAME="chromium"
+
+LABEL org.opencontainers.image.title="{{ title }}" \
+    org.opencontainers.image.description="{{ description }}" \
+    org.opencontainers.image.source="{{ repo_url }}" \
+    org.opencontainers.image.url="{{ web_url }}" \
+    org.opencontainers.image.documentation="{{ web_url }}" \
+    org.opencontainers.image.licenses="BSD-3-Clause" \
+    org.opencontainers.image.vendor="daemonless" \
+    org.opencontainers.image.authors="daemonless" \
+    io.daemonless.category="{{ category }}" \
+    io.daemonless.port="3000" \
+    io.daemonless.arch="${FREEBSD_ARCH}" \
+    io.daemonless.pkg-name="${PKG_NAME}" \
+    io.daemonless.pkg-source="pkg" \
+    org.freebsd.jail.allow.sysvipc="required"
+
+# gui-base already enables pkg-slim (docs, dev, toolchain).
+RUN pkg update && \
+    pkg install -y ${PKG_NAME} && \
+    mkdir -p /app && \
+    pkg query '%v' ${PKG_NAME} > /app/version && \
+    pkg clean -ay && \
+    rm -rf /var/cache/pkg/* /var/db/pkg/repos/* /var/db/pkg/repo-*.sqlite
+
+ENV GUI_TITLE="Chromium"
+
+COPY root/ /
+
+EXPOSE 3000
+VOLUME /config
