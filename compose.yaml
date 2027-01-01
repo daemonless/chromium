@@ -1,0 +1,91 @@
+name: chromium
+
+x-daemonless:
+  title: "Chromium"
+  icon: ":simple-googlechromium:"
+  category: "Productivity & Docs"
+  description: "Open-source web browser streamed natively from FreeBSD over Xpra HTML5 with optional GPU acceleration."
+  upstream_url: "https://github.com/chromium/chromium"
+  web_url: "https://www.chromium.org/"
+  freshports_url: "https://www.freshports.org/www/chromium/"
+  user: "bsd"
+  mlock: false
+  upstream_binary: false
+  appjail: true
+  community: "Discord:https://discord.gg/Kb9tkhecZT"
+  hardware:
+    gpu:
+      mode: optional
+      api:
+        - vaapi
+        - opengl
+        - vulkan
+      vendors:
+        - intel
+        - amd
+      reason: "Hardware-accelerated WebGL, compositing, and video decode"
+      hint: "Chromium auto-detects /dev/dri/renderD* and enables GPU acceleration automatically when passed through."
+  login:
+    user: "${CUSTOM_USER:-admin}"
+    password: "${PASSWORD}"
+
+  docs:
+    env:
+      CUSTOM_USER: "HTTP Basic Auth username when PASSWORD is set (default: admin)"
+      PASSWORD: "HTTP Basic Auth password (required secret in Fjord; optional standalone)"
+      CHROME_URL: "Optional startup URL to open on launch"
+      CHROME_CLI: "Optional extra Chromium command-line flags"
+      AUTO_GPU: "Auto-detect /dev/dri/renderD* for GPU acceleration (set to false to force CPU)"
+    volumes:
+      /config: "Browser profile, downloads, and GTK configuration"
+    ports:
+      3000: "Web UI (Xpra HTML5 behind Nginx)"
+
+  notes: |
+    ## Authentication
+
+    Set `PASSWORD` (and optionally `CUSTOM_USER`, default `admin`) to protect
+    the web interface with Nginx HTTP Basic Auth. Leave `PASSWORD` empty for
+    open LAN access.
+
+    ## Hardware Acceleration (Optional)
+
+    When `/dev/dri/renderD*` is passed into the container (for example via
+    Fjord's **Use host GPU** toggle or a Podman CDI spec with `VIDEO_GID`),
+    Chromium automatically enables hardware-accelerated WebGL, compositing,
+    and video decode. Without a GPU render node, it falls back cleanly to CPU
+    rendering.
+
+    ## AppJail SysV Shared Memory
+
+    On FreeBSD 15, `allow.sysvipc` alone is a no-op for MIT-SHM; add the
+    following lines to your AppJail template for optimal display performance:
+
+    ```ini
+    sysvmsg: new
+    sysvsem: new
+    sysvshm: new
+    ```
+
+services:
+  chromium:
+    image: ghcr.io/daemonless/chromium:latest
+    container_name: chromium
+    restart: unless-stopped
+    annotations:
+      org.freebsd.jail.allow.sysvipc: "true"
+
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=UTC
+      - CUSTOM_USER=${CUSTOM_USER:-admin}
+      - PASSWORD=${PASSWORD:-}
+      - CHROME_URL=${CHROME_URL:-}
+      - CHROME_CLI=${CHROME_CLI:-}
+
+    volumes:
+      - /path/to/containers/chromium:/config
+
+    ports:
+      - "3000:3000"

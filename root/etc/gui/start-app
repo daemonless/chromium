@@ -1,0 +1,41 @@
+#!/bin/sh
+set -eu
+
+PROFILE_DIR="/config/chromium"
+mkdir -p "$PROFILE_DIR"
+
+# Remove stale Chromium profile locks after container recreate or hostname change.
+rm -f "$PROFILE_DIR/SingletonLock" "$PROFILE_DIR/SingletonSocket" "$PROFILE_DIR/SingletonCookie"
+
+FEATURES="WebUIDarkMode"
+GPU_FLAGS="--disable-gpu"
+if [ "${AUTO_GPU:-true}" != "false" ]; then
+    for node in /dev/dri/renderD*; do
+        if [ -r "$node" ] && [ -w "$node" ]; then
+            FEATURES="${FEATURES},VaapiVideoDecoder,VaapiVideoDecodeLinuxGL"
+            GPU_FLAGS="--enable-gpu-rasterization --enable-zero-copy --ignore-gpu-blocklist"
+            break
+        fi
+    done
+fi
+
+set -f
+# shellcheck disable=SC2086
+set -- \
+    --user-data-dir="$PROFILE_DIR" \
+    --no-first-run \
+    --no-default-browser-check \
+    --simulate-outdated-no-au='Tue, 31 Dec 2099 23:59:59 GMT' \
+    --disable-dev-shm-usage \
+    --password-store=basic \
+    --force-dark-mode \
+    --enable-features="$FEATURES" \
+    $GPU_FLAGS \
+    ${CHROME_CLI:-}
+set +f
+
+if [ -n "${CHROME_URL:-}" ]; then
+    set -- "$@" "$CHROME_URL"
+fi
+
+exec /usr/local/bin/chrome "$@"
