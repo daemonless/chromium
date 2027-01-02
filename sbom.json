@@ -1,11 +1,11 @@
 {
-  "generated": "2027-01-01T00:56:57Z",
+  "generated": "2027-01-02T15:12:29Z",
   "image": "chromium",
   "tags": {
     "pkg-amd64": {
       "app_version": "159.0.8154.112",
       "arch": "amd64",
-      "generated": "2027-01-01T00:55:47Z",
+      "generated": "2027-01-02T15:11:18Z",
       "packages": {
         "dotnet": [],
         "freebsd": [
@@ -427,7 +427,7 @@
               "BSD2CLAUSE"
             ],
             "name": "daemonless-tools",
-            "version": "0.1.1"
+            "version": "0.1.2"
           },
           {
             "licenses": [
@@ -2743,7 +2743,7 @@
     "pkg-latest-amd64": {
       "app_version": "159.0.8154.112",
       "arch": "amd64",
-      "generated": "2027-01-01T00:54:52Z",
+      "generated": "2027-01-02T15:10:25Z",
       "packages": {
         "dotnet": [],
         "freebsd": [
@@ -3165,7 +3165,7 @@
               "BSD2CLAUSE"
             ],
             "name": "daemonless-tools",
-            "version": "0.1.1"
+            "version": "0.1.2"
           },
           {
             "licenses": [
@@ -4091,7 +4091,7 @@
               "GPLv2"
             ],
             "name": "liblz4",
-            "version": "1.11.1_1,1"
+            "version": "1.12.0,1"
           },
           {
             "licenses": [
@@ -4484,7 +4484,7 @@
               "BSD2CLAUSE"
             ],
             "name": "nginx",
-            "version": "1.30.9_4,3"
+            "version": "1.30.9_5,3"
           },
           {
             "licenses": [
@@ -4554,7 +4554,7 @@
               "BSD3CLAUSE"
             ],
             "name": "openblas",
-            "version": "0.3.34_2,2"
+            "version": "0.3.34_3,2"
           },
           {
             "licenses": [
@@ -4633,7 +4633,7 @@
               "GPLv2+"
             ],
             "name": "pciids",
-            "version": "20261220"
+            "version": "20261227"
           },
           {
             "licenses": [
