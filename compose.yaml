@@ -24,7 +24,6 @@ x-daemonless:
         - intel
         - amd
       reason: "Hardware-accelerated WebGL, compositing, and video decode"
-      hint: "Chromium auto-detects /dev/dri/renderD* and enables GPU acceleration automatically when passed through."
   login:
     user: "${CUSTOM_USER:-admin}"
     password: "${PASSWORD}"
